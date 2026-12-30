@@ -1,5 +1,6 @@
 package fi.tetris.peli;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -8,6 +9,7 @@ import static org.junit.Assert.fail;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -274,5 +276,66 @@ public class AppTest {
         } catch (JSONException expected) {
             // only this repository's files are accepted
         }
+    }
+
+    /** Moves a finger over the board in ten steps, in the given time. */
+    private static void finger(View v, float x, float y, float toX, float toY, int ms) {
+        long at = 1000;
+        for (int i = 0; i <= 11; i++) {
+            int action = i == 0 ? MotionEvent.ACTION_DOWN : i == 11 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+            float part = Math.min(i, 10) / 10f;
+            MotionEvent e = MotionEvent.obtain(at, at + (long) (ms * part), action, x + (toX - x) * part, y + (toY - y) * part, 0);
+            v.onTouchEvent(e);
+            e.recycle();
+        }
+    }
+
+    @Test
+    public void gesturesOnTheBoard() {
+        open();
+        final int[] n = new int[5]; // columns moved, steps, turns, drops, holds
+        BoardView v = new BoardView(app.ui, new Engine(Engine.Mode.MARATHON, 1, new java.util.Random(1)), new BoardView.Player() {
+            @Override
+            public void move(int dx) {
+                n[0] += dx;
+            }
+
+            @Override
+            public void step() {
+                n[1]++;
+            }
+
+            @Override
+            public void rotate() {
+                n[2]++;
+            }
+
+            @Override
+            public void drop() {
+                n[3]++;
+            }
+
+            @Override
+            public void hold() {
+                n[4]++;
+            }
+        });
+        v.layout(0, 0, 786, 1300);
+        finger(v, 300, 600, 300, 600, 50);
+        assertArrayEquals(new int[]{0, 0, 1, 0, 0}, n);
+        finger(v, 300, 600, 480, 610, 300);
+        assertTrue(n[0] >= 2 && n[0] <= 4);
+        finger(v, 480, 600, 300, 610, 300);
+        assertArrayEquals(new int[]{0, 0, 1, 0, 0}, n);
+        finger(v, 300, 400, 305, 700, 1500);
+        assertTrue(n[1] >= 4 && n[3] == 0);
+        finger(v, 300, 400, 305, 800, 100);
+        assertEquals(1, n[3]);
+        finger(v, 300, 800, 305, 500, 150);
+        assertEquals(1, n[4]);
+        finger(v, 740, 100, 740, 100, 50);
+        assertEquals("a tap on the held piece", 2, n[4]);
+        assertEquals(1, n[2]);
+        assertEquals(0, n[0]);
     }
 }
