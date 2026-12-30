@@ -332,10 +332,15 @@ public class AppTest {
         finger(v, 300, 400, 305, 800, 100);
         assertEquals(1, n[3]);
         finger(v, 300, 800, 305, 500, 150);
-        assertEquals(1, n[4]);
+        assertEquals("a swipe up turns", 2, n[2]);
         finger(v, 740, 100, 740, 100, 50);
-        assertEquals("a tap on the held piece", 2, n[4]);
-        assertEquals(1, n[2]);
+        assertEquals("a tap on the held piece", 1, n[4]);
         assertEquals(0, n[0]);
+        finger(v, 300, 600, 330, 602, 60);
+        assertEquals("a short swipe moves one column", 1, n[0]);
+        finger(v, 330, 600, 300, 602, 60);
+        assertEquals(0, n[0]);
+        assertEquals(2, n[2]);
+        assertEquals(1, n[3]);
     }
 }

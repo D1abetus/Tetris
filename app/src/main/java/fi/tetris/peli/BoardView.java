@@ -247,6 +247,7 @@ final class BoardView extends View {
     private long downAt;
     private int startPiece; // a movement ends when its piece has landed
     private boolean dragged;
+    private boolean stepped; // the finger has already moved the piece
     private boolean tracking;
 
     @SuppressLint("ClickableViewAccessibility") // the control buttons do the same things
@@ -261,6 +262,7 @@ final class BoardView extends View {
                 downAt = e.getEventTime();
                 startPiece = game.pieceCount();
                 dragged = false;
+                stepped = false;
                 tracking = true;
                 recycle();
                 speed = VelocityTracker.obtain();
@@ -310,11 +312,13 @@ final class BoardView extends View {
         while (Math.abs(x - fromX) >= stepX && Math.abs(x - fromX) >= Math.abs(y - fromY)) {
             int way = x > fromX ? 1 : -1;
             player.move(way);
+            stepped = true;
             fromX += way * stepX;
             fromY = y;
         }
         while (y - fromY >= stepY && y - fromY > Math.abs(x - fromX)) {
             player.step();
+            stepped = true;
             fromY += stepY;
             fromX = x;
         }
@@ -333,15 +337,20 @@ final class BoardView extends View {
             return;
         }
         speed.computeCurrentVelocity(1000);
-        float vx = Math.abs(speed.getXVelocity());
+        float vx = speed.getXVelocity();
         float vy = speed.getYVelocity();
-        if (Math.abs(vy) < 1.5f * vx) {
+        float dx = x - downX;
+        float dy = y - downY;
+        if (Math.abs(vx) > Math.abs(vy) && Math.abs(dx) > Math.abs(dy)) {
+            if (!stepped) {
+                player.move(dx > 0 ? 1 : -1); // a swipe too short to reach the next column
+            }
+        } else if (Math.abs(vy) < 1.5f * Math.abs(vx)) {
             return;
-        }
-        if (vy > ui.dp(900) && y - downY > ui.dp(36)) {
+        } else if (vy > ui.dp(600) && dy > ui.dp(30)) {
             player.drop();
-        } else if (vy < -ui.dp(400) && downY - y > ui.dp(36)) {
-            player.hold();
+        } else if (vy < -ui.dp(200) && dy < -ui.dp(24)) {
+            player.rotate();
         }
     }
 }

@@ -89,10 +89,10 @@ final class Texts {
             {"rule3", "Voit panna yhden palikan talteen ja ottaa sen käyttöön myöhemmin.",
                     "You can put one piece on hold and use it later."},
             {"gestures", "Voit ohjata myös sormella pelialueella:", "You can also play with a finger on the board:"},
-            {"gesture1", "Napautus kääntää palikan.", "Tap to rotate."},
-            {"gesture2", "Raahaus sivulle tai alas siirtää sitä.", "Drag sideways or down to move."},
-            {"gesture3", "Nopea pyyhkäisy alas pudottaa sen.", "Flick down to drop."},
-            {"gesture4", "Pyyhkäisy ylös panee sen talteen.", "Swipe up to hold."},
+            {"gesture1", "Pyyhkäisy ylös tai napautus kääntää palikan.", "Swipe up or tap to rotate."},
+            {"gesture2", "Pyyhkäisy oikealle tai vasemmalle siirtää sitä.", "Swipe right or left to move."},
+            {"gesture3", "Pyyhkäisy alas pudottaa sen. Hitaasti raahaamalla se laskeutuu rivi kerrallaan.", "Swipe down to drop. Drag slowly to lower it row by row."},
+            {"gesture4", "Tallessa-ruudun napautus panee sen talteen.", "Tap the Hold box to hold."},
     };
 
     private final Map<String, String> texts = new HashMap<>();
