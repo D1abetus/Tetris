@@ -1,0 +1,8 @@
+<resources>
+    <color name="table">#123F38</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/table</item>
+        <item name="android:statusBarColor">@color/table</item>
+        <item name="android:navigationBarColor">#0C2F2A</item>
+    </style>
+</resources>
