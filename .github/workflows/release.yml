@@ -1,0 +1,30 @@
+# Publishes release/Tetris.apk as a GitHub release named after its version.
+# The APK is signed before it is committed: the signing key is never in this repository.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [release/Tetris.apk, .github/workflows/release.yml]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the APK and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNER: 64ee69512e8d3f128669ef9673e0e3fc3093183146173574f3dacaf70c8ec5d6
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=release/Tetris.apk
+          version=$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package:.* versionName='\([0-9.]*\)'.*/\1/p")
+          grep -q "versionName '$version'" app/build.gradle || { echo "The APK is version '$version', build.gradle is not"; exit 1; }
+          "$tools/apksigner" verify --print-certs "$apk" > certs.txt
+          grep -qi "$SIGNER" certs.txt || { echo "Signed with another key"; exit 1; }
+          if gh release view "$version" >/dev/null 2>&1; then echo "$version is already published"; exit 0; fi
+          cp "$apk" "Tetris-$version.apk"
+          gh release create "$version" "Tetris-$version.apk" --target "$GITHUB_SHA" --title "Tetris-$version" --notes ""

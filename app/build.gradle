@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'fi.tetris.peli'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'fi.tetris.peli'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            // The key is kept outside this repository. Without it the release APK is left unsigned.
+            if (System.getenv('KEYSTORE')) {
+                def password = new File(System.getenv('KEYSTORE_PASS_FILE')).text.trim()
+                storeFile file(System.getenv('KEYSTORE'))
+                storePassword password
+                keyAlias 'tetris'
+                keyPassword password
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { disable 'OldTargetApi' }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}
